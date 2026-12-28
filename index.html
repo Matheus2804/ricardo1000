@@ -90,7 +90,8 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .wk[aria-current="true"]{background:var(--pri2);color:var(--pri);font-weight:700}
 .wk .bd{font-size:.72rem;background:var(--line);color:var(--mut);border-radius:99px;padding:1px 7px;font-weight:600;font-variant-numeric:tabular-nums}
 .wk .bd.full{background:var(--okbg);color:var(--ok)}
-.main{min-width:0;display:grid;gap:14px}
+.main{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+[hidden]{display:none!important}
 .hero{background:linear-gradient(135deg,var(--pri2),#ecfdf5);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
 .hero h1{font-size:1.4rem;text-wrap:balance}
 .hero p{color:var(--mut);margin:6px 0 12px}
@@ -150,6 +151,23 @@ h2{font-size:1.1rem;margin:22px 0 10px}
   .wk{width:auto;flex:none;background:var(--card);border:1px solid var(--line)}
   .opts{grid-template-columns:minmax(0,1fr)}
 }
+/* ---------- Pronúncia ---------- */
+.practice{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
+.practice>b{display:block;margin-bottom:2px}
+.practice>small{display:block;color:var(--mut)}
+.say{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px}
+.say .st{font-weight:700;margin-bottom:8px}
+.say .btns{display:flex;flex-wrap:wrap;gap:6px}
+.say button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:9px 14px;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
+.say button.mic{background:var(--pri);border-color:var(--pri);color:#fff}
+.say button.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.say audio{display:block;width:100%;margin-top:8px}
+.say .res{margin-top:8px;font-size:.92rem}
+.say .res:empty{display:none}
+.say .w{display:inline-block;border-radius:6px;padding:1px 6px;margin:0 3px 3px 0;font-weight:700}
+.say .w.ok{background:var(--okbg);color:var(--ok)}.say .w.bad{background:var(--badbg);color:var(--bad)}
+.say .heard{color:var(--mut);margin-top:2px}
+.say .locktxt{color:var(--mut);font-size:.88rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 
@@ -234,6 +252,115 @@ function speak(t){
 }
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),2600); }
 
+/* =====================================================================
+   PRONÚNCIA: ouvir, falar e gravar, quantas vezes quiser
+   ===================================================================== */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const CAN_REC = !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+const SAY = new Map();            /* resultado de cada frase nesta visita */
+let listening = null, recording = null, micTicket = 0;
+const sayState = t => SAY.get(t) || (SAY.set(t, {res:'', url:'', tries:0, busy:''}), SAY.get(t));
+
+function sayInner(t){
+  const s = sayState(t);
+  return '<div class="st">'+esc(t)+'</div><div class="btns">' +
+    '<button type="button" data-act="play">🔊 Ouvir</button>' +
+    '<button type="button" data-act="slow">🐢 Devagar</button>' +
+    (SR ? '<button type="button" class="'+(s.busy==='mic'?'on':'mic')+'" data-act="mic">'+(s.busy==='mic'?'⏹ Parar':(s.tries?'🎤 Repetir':'🎤 Falar'))+'</button>' : '') +
+    (CAN_REC ? '<button type="button" class="'+(s.busy==='rec'?'on':'')+'" data-act="rec">'+(s.busy==='rec'?'⏹ Parar gravação':'⏺ Gravar minha voz')+'</button>' : '') +
+    '</div><div class="res" aria-live="polite">'+s.res+'</div>' +
+    (s.url ? '<audio controls src="'+s.url+'" aria-label="Sua gravação"></audio>' : '') +
+    (SR ? '' : '<div class="locktxt">Este navegador não reconhece fala. Abra no Google Chrome para ver a correção.</div>');
+}
+const sayHTML = t => '<div class="say" data-say="'+esc(t)+'">'+sayInner(t)+'</div>';
+function sayPaint(t){ document.querySelectorAll('.say[data-say]').forEach(el => { if(el.dataset.say === t) el.innerHTML = sayInner(t); }); }
+
+const NUMS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+const SAME = {too:'to', two:'to', sea:'see', their:'there', theyre:'there', whos:'whose', strait:'straight'};
+function normWord(w){
+  w = w.toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(/^\d+$/.test(w) && NUMS[+w]) w = NUMS[+w];
+  return SAME[w] || w;
+}
+const tokens = s => s.replace(/a\.m\./gi,'am').replace(/p\.m\./gi,'pm').split(/[\s-]+/).filter(w => normWord(w));
+
+/* marca quais palavras da frase foram entendidas (maior sequência em comum) */
+function compare(target, heard){
+  const a = tokens(target), x = a.map(normWord), y = tokens(heard).map(normWord);
+  const L = Array.from({length:x.length+1}, () => new Array(y.length+1).fill(0));
+  for(let i=x.length-1;i>=0;i--) for(let j=y.length-1;j>=0;j--) L[i][j] = x[i]===y[j] ? L[i+1][j+1]+1 : Math.max(L[i+1][j], L[i][j+1]);
+  const ok = x.map(() => false);
+  for(let i=0,j=0;i<x.length && j<y.length;){ if(x[i]===y[j]){ ok[i]=true; i++; j++; } else if(L[i+1][j] >= L[i][j+1]) i++; else j++; }
+  const hit = ok.filter(Boolean).length;
+  return {words:a, ok, pct: x.length ? Math.round(hit / Math.max(x.length, y.length) * 100) : 0};
+}
+function resultHTML(t, alts, tries){
+  let best = compare(t, alts[0]), heard = alts[0];
+  if(tokens(t).length === 1) alts.slice(1,3).forEach(h => { const r = compare(t, h); if(r.pct > best.pct){ best = r; heard = h; } });
+  const msg = best.pct === 100 ? '🌟 Excelente! Entendi tudo.' : best.pct >= 60 ? '👍 Quase lá! Repita as palavras em vermelho.' : '💪 Ouça devagar e tente de novo.';
+  return '<div><b>'+msg+'</b> ('+best.pct+'% · tentativa '+tries+')</div><div>' +
+    best.words.map((w,i) => '<span class="w '+(best.ok[i]?'ok':'bad')+'">'+(best.ok[i]?'✓ ':'✗ ')+esc(w)+'</span>').join('') +
+    '</div><div class="heard">O aparelho ouviu: “'+esc(heard)+'”</div>';
+}
+const NO_MIC = '⚠️ Microfone sem acesso. Permita o microfone e toque de novo. No app do Claude ele não funciona: abra pelo Chrome ou Safari.';
+
+function stopMic(){
+  micTicket++;
+  if(listening){ const l = listening; listening = null; sayState(l.t).busy = ''; try{ l.r.abort(); }catch(e){} sayPaint(l.t); }
+  if(recording){ const rec = recording; recording = null; rec.stop(); }
+}
+function listen(t){
+  const s = sayState(t);
+  if(s.busy === 'mic'){ if(listening) try{ listening.r.stop(); }catch(e){} return; }
+  stopMic(); try{ speechSynthesis.cancel(); }catch(e){}
+  const r = new SR(); r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 3; r.continuous = false;
+  let got = false, err = '';
+  r.onresult = e => { got = true; const res = e.results[e.results.length-1]; s.tries++; s.res = resultHTML(t, Array.from(res, a => a.transcript.trim()), s.tries); };
+  r.onerror = e => { err = e.error; };
+  r.onend = () => {
+    if(!listening || listening.r !== r) return;
+    listening = null; s.busy = '';
+    if(!got) s.res = (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') ? NO_MIC
+      : err === 'network' ? '⚠️ Sem conexão com o reconhecimento de voz. Verifique a internet.'
+      : '🤔 Não ouvi nada. Toque no microfone e fale mais perto.';
+    sayPaint(t);
+  };
+  try{ r.start(); listening = {r, t}; s.busy = 'mic'; s.res = '🔴 Pode falar…'; }catch(e){ s.res = NO_MIC; }
+  sayPaint(t);
+}
+async function record(t){
+  const s = sayState(t);
+  if(s.busy === 'rec'){ if(recording){ const rec = recording; recording = null; rec.stop(); } return; }
+  stopMic(); try{ speechSynthesis.cancel(); }catch(e){}
+  const ticket = micTicket;
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    if(ticket !== micTicket){ stream.getTracks().forEach(x => x.stop()); return; }
+    const rec = new MediaRecorder(stream), parts = [];
+    rec.ondataavailable = e => parts.push(e.data);
+    rec.onstop = () => {
+      stream.getTracks().forEach(x => x.stop());
+      if(recording === rec) recording = null;
+      if(s.url) URL.revokeObjectURL(s.url);
+      s.url = URL.createObjectURL(new Blob(parts, {type:rec.mimeType})); s.busy = '';
+      s.res = '✅ Gravado! Toque no ▶ para se ouvir e compare com o 🔊 Ouvir.'; sayPaint(t);
+    };
+    rec.start(); recording = rec; s.busy = 'rec'; s.res = '🔴 Gravando… (até 15 segundos)';
+    setTimeout(() => { if(rec.state === 'recording') rec.stop(); }, 15000);
+  }catch(e){ s.res = NO_MIC; }
+  sayPaint(t);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.say button'); if(!b) return;
+  const t = b.closest('.say').dataset.say, act = b.dataset.act;
+  if(act === 'mic') listen(t);
+  else if(act === 'rec') record(t);
+  else { stopMic(); try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate = act === 'slow' ? .55 : .85; speechSynthesis.speak(u); }catch(err){} }
+});
+
+/* frase completa de uma pergunta do homework */
+const fullSentence = q => (q.nob ? q.opts[q.ans] : q.a + q.opts[q.ans] + q.b).replace(/\s*\([^)]*\)/g,'').trim();
+
 function renderStats(){
   $('sNew').textContent = DATA.cards.filter(isNew).length;
   $('sRev').textContent = DATA.cards.filter(isDue).length;
@@ -271,6 +398,7 @@ function renderDict(){
       '<div class="det"><div>🔊 <button class="mini" data-s="'+esc(c.w)+'">ouvir</button></div>' +
       '<div><b>Exemplo:</b> '+esc(c.ex)+'</div><div><b>Macete:</b> '+esc(c.tip)+'</div>' +
       '<div><b>Frase:</b> '+esc(c.s)+' <i>('+esc(c.sp)+')</i></div>' +
+      sayHTML(c.w) + sayHTML(c.s) +
       '<button class="rv">Rever esta palavra de novo</button></div>';
     d.querySelector('.mini').onclick = e => { e.preventDefault(); speak(c.w); };
     d.querySelector('.rv').onclick = () => { const p = P(c.id); p.mastered = false; p.easy = 0; p.due = Date.now(); save(); refresh(); toast('Palavra voltou para a lista de revisão'); };
@@ -289,11 +417,11 @@ function start(key){
   $('menu').hidden = true; $('study').hidden = false;
   next();
 }
-function leave(){ try{ speechSynthesis.cancel(); }catch(e){} $('study').hidden = true; $('menu').hidden = false; refresh(); window.scrollTo({top:0,behavior:'smooth'}); }
+function leave(){ stopMic(); try{ speechSynthesis.cancel(); }catch(e){} $('study').hidden = true; $('menu').hidden = false; refresh(); window.scrollTo({top:0,behavior:'smooth'}); }
 $('backBtn').onclick = leave;
 
 function next(){
-  cur = queue.shift(); flipped = false; refresh();
+  stopMic(); cur = queue.shift(); flipped = false; refresh();
   const st = $('stage');
   if(!cur){
     st.innerHTML = '<div class="empty"><div style="font-size:2rem">🎉</div><b>Nada mais para estudar aqui agora!</b><p>As palavras que você já viu voltam conforme o prazo que escolheu.</p><button class="spk" id="okBtn">Escolher outra categoria</button></div>';
@@ -311,13 +439,14 @@ function next(){
      '<div class="blk tip"><b>💡 Macete</b>'+esc(cur.tip)+'</div>' +
      '<div class="blk"><b>Frase</b>'+esc(cur.s)+' <button class="mini" id="spk3">🔊</button><br><i>'+esc(cur.sp)+'</i></div>' +
     '</div></div></div>' +
+    '<div class="practice"><b>🎤 Agora é sua vez: repita!</b><small>Pode repetir quantas vezes quiser.</small>' + sayHTML(cur.w) + sayHTML(cur.s) + '</div>' +
     '<div class="qa" id="qa" hidden></div><div class="rate" id="rate" hidden></div>';
   const card = $('card');
   $('spk').onclick = e => { e.stopPropagation(); speak(cur.w); };
   $('spk2').onclick = e => { e.stopPropagation(); speak(cur.w); };
   $('spk3').onclick = e => { e.stopPropagation(); speak(cur.s); };
   card.onclick = () => flip(card);
-  setTimeout(() => speak(cur.w), 250);
+  setTimeout(() => { if(!listening && !recording) speak(cur.w); }, 250);
 }
 
 let flipped = false;
@@ -483,7 +612,7 @@ function renderWeeks(){
     if(w.locked) badge = '<span class="bd" title="Ainda não liberada">🔒</span>';
     else { const sc = weekScore(w); badge = '<span class="bd'+(sc.answered===sc.total?' full':'')+'">'+sc.answered+'/'+sc.total+'</span>'; }
     b.innerHTML = '<span>'+(curSec==='review'?'🎓 ':'🗓️ ')+w.label+'</span>'+badge;
-    b.onclick = () => { curWeek = w.id; if(curSec==='review') H.curR = w.id; else H.cur = w.id; hsave(); confirmRedo = false; renderHW(); window.scrollTo({top:0,behavior:'smooth'}); };
+    b.onclick = () => { stopMic(); curWeek = w.id; if(curSec==='review') H.curR = w.id; else H.cur = w.id; hsave(); confirmRedo = false; renderHW(); window.scrollTo({top:0,behavior:'smooth'}); };
     box.appendChild(b);
   });
 }
@@ -533,6 +662,8 @@ function renderHW(){
         return '<button class="'+cls+'" data-k="'+k+'"'+(s.done?' disabled':'')+'>'+esc(o)+'</button>';
       }).join('') + '</div>' +
       explain(q, s) +
+      (s.done ? '<div class="instr" style="margin-top:12px">🎤 Fale a frase completa (quantas vezes quiser):</div>' + sayHTML(fullSentence(q))
+              : '<div class="instr" style="margin:10px 0 0">🎤 Acerte a resposta para treinar a pronúncia da frase.</div>') +
       '</article>';
   });
 
@@ -584,7 +715,7 @@ function answer(w, i, k, btn){
     if(!s.wrong.includes(k)) s.wrong.push(k);
     hsave();
   }
-  speak(q.a.replace(/[“”]/g,'').replace('Teacher:','') + q.opts[q.ans] + q.b.replace(/[“”]/g,''), k === q.ans);
+  stopMic(); speak(fullSentence(q), k === q.ans);
   keepPlace(btn, renderHW);
 }
 
@@ -608,6 +739,7 @@ const origSpeak = speak;
 speak = function(t, say){ if(say === false) return; origSpeak(t); };
 
 function showTab(name){
+  stopMic();
   const sec = (name === 'homework' || name === 'review') ? name : 'flashcards';
   const inHw = sec !== 'flashcards';
   $('flashView').hidden = inHw; $('hwView').hidden = !inHw;
