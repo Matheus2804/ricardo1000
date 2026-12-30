@@ -90,8 +90,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .wk[aria-current="true"]{background:var(--pri2);color:var(--pri);font-weight:700}
 .wk .bd{font-size:.72rem;background:var(--line);color:var(--mut);border-radius:99px;padding:1px 7px;font-weight:600;font-variant-numeric:tabular-nums}
 .wk .bd.full{background:var(--okbg);color:var(--ok)}
-.main{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-[hidden]{display:none!important}
+.main{min-width:0;display:grid;gap:14px}
 .hero{background:linear-gradient(135deg,var(--pri2),#ecfdf5);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
 .hero h1{font-size:1.4rem;text-wrap:balance}
 .hero p{color:var(--mut);margin:6px 0 12px}
@@ -144,6 +143,27 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .locked{text-align:center;padding:40px 20px}
 .locked .big{font-size:2.4rem}
 .done-box{background:var(--okbg);border:1px solid #bbf7d0;border-radius:16px;padding:14px 16px;font-weight:600}
+.cvcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.cvq{font-size:1.5rem;font-weight:800;margin:8px 0 14px;text-wrap:balance;line-height:1.3}
+.cvact{display:flex;flex-wrap:wrap;gap:8px}
+.tool.mic{background:var(--pri);border-color:var(--pri);color:#fff}
+.tool.mic.on{background:var(--bad);border-color:var(--bad);animation:cvpulse 1s infinite}
+@keyframes cvpulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}50%{box-shadow:0 0 0 8px rgba(220,38,38,0)}}
+.cvbox{background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:.97rem}
+.cvbox .k{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700;margin-bottom:2px}
+.cvbox.tip{background:var(--midbg)}
+.cvbox.res{background:var(--card);border:1px solid var(--line)}
+.cvbox.err{background:var(--badbg);color:var(--bad);font-weight:600}
+.cvstart{font-weight:700;color:var(--pri);font-size:1.05rem}
+.wd{display:inline-block;border-radius:6px;padding:1px 7px;margin:2px 2px 2px 0;font-weight:700}
+.wd.ok{background:var(--okbg);color:var(--ok)}.wd.no{background:var(--badbg);color:var(--bad)}
+.cvscore{display:flex;align-items:center;gap:10px;margin-top:8px;font-weight:700;font-variant-numeric:tabular-nums}
+.cvscore .bar{flex:1;height:10px}
+.cvnav{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:16px}
+.cvnav .tool{flex:1;min-width:120px;text-align:center}
+.tool.done{background:var(--okbg);border-color:#bbf7d0;color:var(--ok)}
+.cvsmall{color:var(--mut);font-size:.8rem;margin:8px 0 0}
+
 @media (max-width:720px){
   .hw{grid-template-columns:minmax(0,1fr);gap:14px}
   .side{position:static}
@@ -151,24 +171,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
   .wk{width:auto;flex:none;background:var(--card);border:1px solid var(--line)}
   .opts{grid-template-columns:minmax(0,1fr)}
 }
-/* ---------- Pronúncia ---------- */
-.practice{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
-.practice>b{display:block;margin-bottom:2px}
-.practice>small{display:block;color:var(--mut)}
-.say{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px}
-.say .st{font-weight:700;margin-bottom:8px}
-.say .btns{display:flex;flex-wrap:wrap;gap:6px}
-.say button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:9px 14px;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
-.say button.mic{background:var(--pri);border-color:var(--pri);color:#fff}
-.say button.on{background:var(--bad);border-color:var(--bad);color:#fff}
-.say audio{display:block;width:100%;margin-top:8px}
-.say .res{margin-top:8px;font-size:.92rem}
-.say .res:empty{display:none}
-.say .w{display:inline-block;border-radius:6px;padding:1px 6px;margin:0 3px 3px 0;font-weight:700}
-.say .w.ok{background:var(--okbg);color:var(--ok)}.say .w.bad{background:var(--badbg);color:var(--bad)}
-.say .heard{color:var(--mut);margin-top:2px}
-.say .locktxt{color:var(--mut);font-size:.88rem}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.tool.mic.on{animation:none}}
 </style>
 
 </head>
@@ -177,6 +180,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
  <button class="tab" role="tab" id="tabFlash" aria-selected="true">📚 Flashcards</button>
  <button class="tab" role="tab" id="tabHw" aria-selected="false">📒 Homework</button>
  <button class="tab" role="tab" id="tabRev" aria-selected="false">🔁 Review</button>
+ <button class="tab" role="tab" id="tabCv" aria-selected="false">💬 Conversation Moment</button>
 </nav>
 
 <!-- ================= FLASHCARDS (original) ================= -->
@@ -223,6 +227,15 @@ h2{font-size:1.1rem;margin:22px 0 10px}
  <main class="main" id="hwMain"></main>
 </div>
 
+<!-- ================= CONVERSATION MOMENT ================= -->
+<div class="hw" id="cvView" hidden>
+ <aside class="side">
+  <div class="head">💬 Conversation Moment</div>
+  <div class="weeks" id="cvTopics"></div>
+ </aside>
+ <main class="main" id="cvMain"></main>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -251,115 +264,6 @@ function speak(t){
   try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=.85; speechSynthesis.speak(u); }catch(e){}
 }
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),2600); }
-
-/* =====================================================================
-   PRONÚNCIA: ouvir, falar e gravar, quantas vezes quiser
-   ===================================================================== */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const CAN_REC = !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-const SAY = new Map();            /* resultado de cada frase nesta visita */
-let listening = null, recording = null, micTicket = 0;
-const sayState = t => SAY.get(t) || (SAY.set(t, {res:'', url:'', tries:0, busy:''}), SAY.get(t));
-
-function sayInner(t){
-  const s = sayState(t);
-  return '<div class="st">'+esc(t)+'</div><div class="btns">' +
-    '<button type="button" data-act="play">🔊 Ouvir</button>' +
-    '<button type="button" data-act="slow">🐢 Devagar</button>' +
-    (SR ? '<button type="button" class="'+(s.busy==='mic'?'on':'mic')+'" data-act="mic">'+(s.busy==='mic'?'⏹ Parar':(s.tries?'🎤 Repetir':'🎤 Falar'))+'</button>' : '') +
-    (CAN_REC ? '<button type="button" class="'+(s.busy==='rec'?'on':'')+'" data-act="rec">'+(s.busy==='rec'?'⏹ Parar gravação':'⏺ Gravar minha voz')+'</button>' : '') +
-    '</div><div class="res" aria-live="polite">'+s.res+'</div>' +
-    (s.url ? '<audio controls src="'+s.url+'" aria-label="Sua gravação"></audio>' : '') +
-    (SR ? '' : '<div class="locktxt">Este navegador não reconhece fala. Abra no Google Chrome para ver a correção.</div>');
-}
-const sayHTML = t => '<div class="say" data-say="'+esc(t)+'">'+sayInner(t)+'</div>';
-function sayPaint(t){ document.querySelectorAll('.say[data-say]').forEach(el => { if(el.dataset.say === t) el.innerHTML = sayInner(t); }); }
-
-const NUMS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
-const SAME = {too:'to', two:'to', sea:'see', their:'there', theyre:'there', whos:'whose', strait:'straight'};
-function normWord(w){
-  w = w.toLowerCase().replace(/[^a-z0-9]/g,'');
-  if(/^\d+$/.test(w) && NUMS[+w]) w = NUMS[+w];
-  return SAME[w] || w;
-}
-const tokens = s => s.replace(/a\.m\./gi,'am').replace(/p\.m\./gi,'pm').split(/[\s-]+/).filter(w => normWord(w));
-
-/* marca quais palavras da frase foram entendidas (maior sequência em comum) */
-function compare(target, heard){
-  const a = tokens(target), x = a.map(normWord), y = tokens(heard).map(normWord);
-  const L = Array.from({length:x.length+1}, () => new Array(y.length+1).fill(0));
-  for(let i=x.length-1;i>=0;i--) for(let j=y.length-1;j>=0;j--) L[i][j] = x[i]===y[j] ? L[i+1][j+1]+1 : Math.max(L[i+1][j], L[i][j+1]);
-  const ok = x.map(() => false);
-  for(let i=0,j=0;i<x.length && j<y.length;){ if(x[i]===y[j]){ ok[i]=true; i++; j++; } else if(L[i+1][j] >= L[i][j+1]) i++; else j++; }
-  const hit = ok.filter(Boolean).length;
-  return {words:a, ok, pct: x.length ? Math.round(hit / Math.max(x.length, y.length) * 100) : 0};
-}
-function resultHTML(t, alts, tries){
-  let best = compare(t, alts[0]), heard = alts[0];
-  if(tokens(t).length === 1) alts.slice(1,3).forEach(h => { const r = compare(t, h); if(r.pct > best.pct){ best = r; heard = h; } });
-  const msg = best.pct === 100 ? '🌟 Excelente! Entendi tudo.' : best.pct >= 60 ? '👍 Quase lá! Repita as palavras em vermelho.' : '💪 Ouça devagar e tente de novo.';
-  return '<div><b>'+msg+'</b> ('+best.pct+'% · tentativa '+tries+')</div><div>' +
-    best.words.map((w,i) => '<span class="w '+(best.ok[i]?'ok':'bad')+'">'+(best.ok[i]?'✓ ':'✗ ')+esc(w)+'</span>').join('') +
-    '</div><div class="heard">O aparelho ouviu: “'+esc(heard)+'”</div>';
-}
-const NO_MIC = '⚠️ Microfone sem acesso. Permita o microfone e toque de novo. No app do Claude ele não funciona: abra pelo Chrome ou Safari.';
-
-function stopMic(){
-  micTicket++;
-  if(listening){ const l = listening; listening = null; sayState(l.t).busy = ''; try{ l.r.abort(); }catch(e){} sayPaint(l.t); }
-  if(recording){ const rec = recording; recording = null; rec.stop(); }
-}
-function listen(t){
-  const s = sayState(t);
-  if(s.busy === 'mic'){ if(listening) try{ listening.r.stop(); }catch(e){} return; }
-  stopMic(); try{ speechSynthesis.cancel(); }catch(e){}
-  const r = new SR(); r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 3; r.continuous = false;
-  let got = false, err = '';
-  r.onresult = e => { got = true; const res = e.results[e.results.length-1]; s.tries++; s.res = resultHTML(t, Array.from(res, a => a.transcript.trim()), s.tries); };
-  r.onerror = e => { err = e.error; };
-  r.onend = () => {
-    if(!listening || listening.r !== r) return;
-    listening = null; s.busy = '';
-    if(!got) s.res = (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') ? NO_MIC
-      : err === 'network' ? '⚠️ Sem conexão com o reconhecimento de voz. Verifique a internet.'
-      : '🤔 Não ouvi nada. Toque no microfone e fale mais perto.';
-    sayPaint(t);
-  };
-  try{ r.start(); listening = {r, t}; s.busy = 'mic'; s.res = '🔴 Pode falar…'; }catch(e){ s.res = NO_MIC; }
-  sayPaint(t);
-}
-async function record(t){
-  const s = sayState(t);
-  if(s.busy === 'rec'){ if(recording){ const rec = recording; recording = null; rec.stop(); } return; }
-  stopMic(); try{ speechSynthesis.cancel(); }catch(e){}
-  const ticket = micTicket;
-  try{
-    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
-    if(ticket !== micTicket){ stream.getTracks().forEach(x => x.stop()); return; }
-    const rec = new MediaRecorder(stream), parts = [];
-    rec.ondataavailable = e => parts.push(e.data);
-    rec.onstop = () => {
-      stream.getTracks().forEach(x => x.stop());
-      if(recording === rec) recording = null;
-      if(s.url) URL.revokeObjectURL(s.url);
-      s.url = URL.createObjectURL(new Blob(parts, {type:rec.mimeType})); s.busy = '';
-      s.res = '✅ Gravado! Toque no ▶ para se ouvir e compare com o 🔊 Ouvir.'; sayPaint(t);
-    };
-    rec.start(); recording = rec; s.busy = 'rec'; s.res = '🔴 Gravando… (até 15 segundos)';
-    setTimeout(() => { if(rec.state === 'recording') rec.stop(); }, 15000);
-  }catch(e){ s.res = NO_MIC; }
-  sayPaint(t);
-}
-document.addEventListener('click', e => {
-  const b = e.target.closest('.say button'); if(!b) return;
-  const t = b.closest('.say').dataset.say, act = b.dataset.act;
-  if(act === 'mic') listen(t);
-  else if(act === 'rec') record(t);
-  else { stopMic(); try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate = act === 'slow' ? .55 : .85; speechSynthesis.speak(u); }catch(err){} }
-});
-
-/* frase completa de uma pergunta do homework */
-const fullSentence = q => (q.nob ? q.opts[q.ans] : q.a + q.opts[q.ans] + q.b).replace(/\s*\([^)]*\)/g,'').trim();
 
 function renderStats(){
   $('sNew').textContent = DATA.cards.filter(isNew).length;
@@ -398,7 +302,6 @@ function renderDict(){
       '<div class="det"><div>🔊 <button class="mini" data-s="'+esc(c.w)+'">ouvir</button></div>' +
       '<div><b>Exemplo:</b> '+esc(c.ex)+'</div><div><b>Macete:</b> '+esc(c.tip)+'</div>' +
       '<div><b>Frase:</b> '+esc(c.s)+' <i>('+esc(c.sp)+')</i></div>' +
-      sayHTML(c.w) + sayHTML(c.s) +
       '<button class="rv">Rever esta palavra de novo</button></div>';
     d.querySelector('.mini').onclick = e => { e.preventDefault(); speak(c.w); };
     d.querySelector('.rv').onclick = () => { const p = P(c.id); p.mastered = false; p.easy = 0; p.due = Date.now(); save(); refresh(); toast('Palavra voltou para a lista de revisão'); };
@@ -417,11 +320,11 @@ function start(key){
   $('menu').hidden = true; $('study').hidden = false;
   next();
 }
-function leave(){ stopMic(); try{ speechSynthesis.cancel(); }catch(e){} $('study').hidden = true; $('menu').hidden = false; refresh(); window.scrollTo({top:0,behavior:'smooth'}); }
+function leave(){ try{ speechSynthesis.cancel(); }catch(e){} $('study').hidden = true; $('menu').hidden = false; refresh(); window.scrollTo({top:0,behavior:'smooth'}); }
 $('backBtn').onclick = leave;
 
 function next(){
-  stopMic(); cur = queue.shift(); flipped = false; refresh();
+  cur = queue.shift(); flipped = false; refresh();
   const st = $('stage');
   if(!cur){
     st.innerHTML = '<div class="empty"><div style="font-size:2rem">🎉</div><b>Nada mais para estudar aqui agora!</b><p>As palavras que você já viu voltam conforme o prazo que escolheu.</p><button class="spk" id="okBtn">Escolher outra categoria</button></div>';
@@ -439,14 +342,13 @@ function next(){
      '<div class="blk tip"><b>💡 Macete</b>'+esc(cur.tip)+'</div>' +
      '<div class="blk"><b>Frase</b>'+esc(cur.s)+' <button class="mini" id="spk3">🔊</button><br><i>'+esc(cur.sp)+'</i></div>' +
     '</div></div></div>' +
-    '<div class="practice"><b>🎤 Agora é sua vez: repita!</b><small>Pode repetir quantas vezes quiser.</small>' + sayHTML(cur.w) + sayHTML(cur.s) + '</div>' +
     '<div class="qa" id="qa" hidden></div><div class="rate" id="rate" hidden></div>';
   const card = $('card');
   $('spk').onclick = e => { e.stopPropagation(); speak(cur.w); };
   $('spk2').onclick = e => { e.stopPropagation(); speak(cur.w); };
   $('spk3').onclick = e => { e.stopPropagation(); speak(cur.s); };
   card.onclick = () => flip(card);
-  setTimeout(() => { if(!listening && !recording) speak(cur.w); }, 250);
+  setTimeout(() => speak(cur.w), 250);
 }
 
 let flipped = false;
@@ -612,7 +514,7 @@ function renderWeeks(){
     if(w.locked) badge = '<span class="bd" title="Ainda não liberada">🔒</span>';
     else { const sc = weekScore(w); badge = '<span class="bd'+(sc.answered===sc.total?' full':'')+'">'+sc.answered+'/'+sc.total+'</span>'; }
     b.innerHTML = '<span>'+(curSec==='review'?'🎓 ':'🗓️ ')+w.label+'</span>'+badge;
-    b.onclick = () => { stopMic(); curWeek = w.id; if(curSec==='review') H.curR = w.id; else H.cur = w.id; hsave(); confirmRedo = false; renderHW(); window.scrollTo({top:0,behavior:'smooth'}); };
+    b.onclick = () => { curWeek = w.id; if(curSec==='review') H.curR = w.id; else H.cur = w.id; hsave(); confirmRedo = false; renderHW(); window.scrollTo({top:0,behavior:'smooth'}); };
     box.appendChild(b);
   });
 }
@@ -662,8 +564,6 @@ function renderHW(){
         return '<button class="'+cls+'" data-k="'+k+'"'+(s.done?' disabled':'')+'>'+esc(o)+'</button>';
       }).join('') + '</div>' +
       explain(q, s) +
-      (s.done ? '<div class="instr" style="margin-top:12px">🎤 Fale a frase completa (quantas vezes quiser):</div>' + sayHTML(fullSentence(q))
-              : '<div class="instr" style="margin:10px 0 0">🎤 Acerte a resposta para treinar a pronúncia da frase.</div>') +
       '</article>';
   });
 
@@ -715,7 +615,7 @@ function answer(w, i, k, btn){
     if(!s.wrong.includes(k)) s.wrong.push(k);
     hsave();
   }
-  stopMic(); speak(fullSentence(q), k === q.ans);
+  speak(q.a.replace(/[“”]/g,'').replace('Teacher:','') + q.opts[q.ans] + q.b.replace(/[“”]/g,''), k === q.ans);
   keepPlace(btn, renderHW);
 }
 
@@ -734,31 +634,184 @@ function pvTable(w){
     '</tbody></table></div>';
 }
 
-/* ---------- Abas ---------- */
-const origSpeak = speak;
-speak = function(t, say){ if(say === false) return; origSpeak(t); };
+/* =====================================================================
+   CONVERSATION MOMENT
+   ===================================================================== */
+const CONV = [{"id": "greet", "icon": "👋", "name": "Greetings", "long": "Greetings & Small Talk", "pt": "Cumprimentos, apresentações e conversa rápida", "tip": "Responda com frases curtas e devolva a pergunta: “And you?” ou “How about you?”. Isso mantém a conversa viva.", "cards": [["Hello! How are you?", "Olá! Como você está?", "I'm fine, thanks. And you?"], ["Good morning! How did you sleep?", "Bom dia! Como você dormiu?", "I slept well, thank you. …"], ["What's your name?", "Qual é o seu nome?", "My name is …"], ["Nice to meet you. Where are you from?", "Prazer em conhecê-lo. De onde você é?", "Nice to meet you too. I'm from …"], ["How's it going?", "Como vai?", "Pretty good, thanks. And you?"], ["What's up?", "E aí? O que está acontecendo?", "Not much. How about you?"], ["How was your day?", "Como foi o seu dia?", "My day was …"], ["How is your family?", "Como está a sua família?", "They're all fine, thanks. …"], ["Long time no see! How have you been?", "Quanto tempo! Como você tem estado?", "I've been good, thanks. …"], ["Are you having a good week?", "Você está tendo uma boa semana?", "Yes, I am. …"], ["What do you do?", "O que você faz (qual é a sua profissão)?", "I'm a … / I work as …"], ["Where do you work?", "Onde você trabalha?", "I work at …"], ["Can I introduce you to my friend?", "Posso apresentar você ao meu amigo?", "Sure, I'd love to meet …"], ["Do you speak English?", "Você fala inglês?", "Yes, I do. I speak …"], ["Can you repeat that, please?", "Você pode repetir, por favor?", "Sure. I said …"], ["Excuse me, what time is it?", "Com licença, que horas são?", "It's … o'clock."], ["Would you like some coffee?", "Você gostaria de um café?", "Yes, please. / No, thank you."], ["How do you spell your last name?", "Como se escreve o seu sobrenome?", "It's spelled …"], ["What are your plans for the weekend?", "Quais são os seus planos para o fim de semana?", "I'm going to …"], ["Did you have a nice weekend?", "Você teve um bom fim de semana?", "Yes, I did. I …"], ["Good evening! Are you ready to start?", "Boa noite! Você está pronto para começar?", "Yes, I'm ready. Let's …"], ["See you tomorrow. Have a nice day!", "Até amanhã. Tenha um ótimo dia!", "Thanks, you too! See you …"], ["Good night! Sleep well.", "Boa noite! Durma bem.", "Thank you, good night! …"], ["Thank you for your help.", "Obrigado pela sua ajuda.", "You're welcome. …"]]}, {"id": "be", "icon": "🧍", "name": "Verb to be", "long": "Verb to be", "pt": "Am, is, are, was e were", "tip": "Use am com I, is com he/she/it e are com you/we/they. Respostas curtas: “Yes, I am.” / “No, I'm not.”", "cards": [["Are you a student?", "Você é estudante?", "Yes, I am. / No, I'm not. I'm …"], ["Is your teacher from Brazil?", "Seu professor é do Brasil?", "Yes, he is. / No, he isn't. …"], ["Where are you right now?", "Onde você está agora?", "I'm at …"], ["How old are you?", "Quantos anos você tem?", "I'm … years old."], ["Are you tired today?", "Você está cansado hoje?", "Yes, I am. / No, I'm not. …"], ["Who is your best friend?", "Quem é o seu melhor amigo?", "My best friend is …"], ["Is your house big or small?", "Sua casa é grande ou pequena?", "My house is …"], ["Are your parents at home?", "Seus pais estão em casa?", "Yes, they are. / No, they aren't. …"], ["What is your favorite color?", "Qual é a sua cor favorita?", "My favorite color is …"], ["Are you hungry?", "Você está com fome?", "Yes, I am. I'd like …"], ["Is it cold in your city today?", "Está frio na sua cidade hoje?", "Yes, it is. / No, it isn't. …"], ["Are we late for the meeting?", "Estamos atrasados para a reunião?", "Yes, we are. / No, we're on time."], ["Who is your favorite singer?", "Quem é o seu cantor favorito?", "My favorite singer is …"], ["Is your phone new?", "Seu celular é novo?", "Yes, it is. / No, it's old."], ["Where is the nearest bank?", "Onde fica o banco mais próximo?", "It's next to …"], ["Are you married or single?", "Você é casado ou solteiro?", "I'm …"], ["What is your job?", "Qual é a sua profissão?", "I'm a …"], ["Is your job interesting?", "Seu trabalho é interessante?", "Yes, it is. It's …"], ["Are your friends funny?", "Seus amigos são engraçados?", "Yes, they are. …"], ["What is the date today?", "Qual é a data de hoje?", "Today is …"], ["Is there a restaurant near here?", "Há um restaurante perto daqui?", "Yes, there is. / No, there isn't."], ["Were you at home last night?", "Você estava em casa ontem à noite?", "Yes, I was. / No, I wasn't. …"]]}, {"id": "wh", "icon": "❓", "name": "WH Questions", "long": "WH Questions", "pt": "What, where, when, who, why, how, which e whose", "tip": "Palavra de pergunta + auxiliar + sujeito + verbo: “Where do you live?”. Com o verbo to be: “Where are you?”.", "cards": [["What is your favorite food?", "Qual é a sua comida favorita?", "My favorite food is …"], ["Where do you live?", "Onde você mora?", "I live in …"], ["When is your birthday?", "Quando é o seu aniversário?", "It's on …"], ["Who do you live with?", "Com quem você mora?", "I live with …"], ["Why are you learning English?", "Por que você está aprendendo inglês?", "Because I …"], ["How do you go to work?", "Como você vai ao trabalho?", "I go to work by …"], ["Which do you prefer, tea or coffee?", "Qual você prefere, chá ou café?", "I prefer …"], ["Whose book is this?", "De quem é este livro?", "It's …'s. / It's mine."], ["How much does this cost?", "Quanto isto custa?", "It costs …"], ["How many brothers and sisters do you have?", "Quantos irmãos você tem?", "I have … brothers and … sisters."], ["What time do you wake up?", "A que horas você acorda?", "I wake up at …"], ["What kind of music do you like?", "Que tipo de música você gosta?", "I like …"], ["Where were you born?", "Onde você nasceu?", "I was born in …"], ["How long have you studied English?", "Há quanto tempo você estuda inglês?", "I've studied English for …"], ["What are you doing now?", "O que você está fazendo agora?", "I'm …"], ["Who is your favorite actor?", "Quem é o seu ator favorito?", "My favorite actor is …"], ["Where do you want to travel?", "Para onde você quer viajar?", "I want to travel to …"], ["When do you have English class?", "Quando você tem aula de inglês?", "I have English class on …"], ["What do you usually eat for breakfast?", "O que você costuma comer no café da manhã?", "I usually eat …"], ["How often do you exercise?", "Com que frequência você se exercita?", "I exercise … times a week."], ["How far is your house from here?", "A que distância fica a sua casa daqui?", "It's about … minutes from here."], ["What's your phone number?", "Qual é o seu número de telefone?", "It's …"], ["Why is English important for your job?", "Por que o inglês é importante para o seu trabalho?", "Because I talk to …"], ["Which season do you like best?", "Qual estação você mais gosta?", "I like … best."], ["What happened?", "O que aconteceu?", "Well, …"], ["How can I help you?", "Como posso ajudar você?", "I need help with …"]]}, {"id": "pres", "icon": "▶️", "name": "Simple Present", "long": "Simple Present", "pt": "Rotina, hábitos e fatos", "tip": "I/you/we/they + verbo. He/she/it + verbo com -s. Pergunta com do/does. Resposta curta: “Yes, I do.” / “No, she doesn't.”", "cards": [["What do you do every morning?", "O que você faz toda manhã?", "Every morning I …"], ["Do you like coffee?", "Você gosta de café?", "Yes, I do. / No, I don't. …"], ["Does your mother work?", "Sua mãe trabalha?", "Yes, she does. / No, she doesn't. …"], ["What time do you start work?", "A que horas você começa a trabalhar?", "I start work at …"], ["How do you get to work?", "Como você chega ao trabalho?", "I get to work by …"], ["Do you usually cook dinner?", "Você costuma cozinhar o jantar?", "Yes, I usually … / No, I rarely …"], ["What do you eat for lunch?", "O que você come no almoço?", "For lunch I eat …"], ["Does your brother play soccer?", "Seu irmão joga futebol?", "Yes, he does. / No, he doesn't. …"], ["Where does your family spend the holidays?", "Onde sua família passa as férias?", "We spend the holidays at …"], ["Do you work on weekends?", "Você trabalha nos fins de semana?", "No, I don't. / Sometimes I …"], ["What do you do in your free time?", "O que você faz no seu tempo livre?", "In my free time I …"], ["How often do you go to the gym?", "Com que frequência você vai à academia?", "I go to the gym …"], ["Do you drink water every day?", "Você bebe água todo dia?", "Yes, I do. I drink …"], ["What does your best friend like?", "Do que o seu melhor amigo gosta?", "He likes … / She likes …"], ["Does your city have a good subway?", "Sua cidade tem um bom metrô?", "Yes, it does. / No, it doesn't."], ["Do you speak any other languages?", "Você fala outros idiomas?", "I speak English and …"], ["What time does your day end?", "A que horas o seu dia termina?", "My day ends at …"], ["Do you watch TV at night?", "Você assiste TV à noite?", "Yes, I do. I watch …"], ["How do you relax after work?", "Como você relaxa depois do trabalho?", "After work I relax by …"], ["Do you use social media every day?", "Você usa redes sociais todo dia?", "Yes, I do. I use …"], ["Who cooks in your house?", "Quem cozinha na sua casa?", "My … cooks."], ["Does it rain a lot in your city?", "Chove muito na sua cidade?", "Yes, it does. / No, it doesn't."], ["What do you usually have for dinner?", "O que você costuma jantar?", "I usually have …"], ["Do you read books or magazines?", "Você lê livros ou revistas?", "I read …"], ["What does your job involve?", "O que o seu trabalho envolve?", "My job involves …"], ["Do you like your job?", "Você gosta do seu trabalho?", "Yes, I do. I like it because …"]]}, {"id": "past", "icon": "⏪", "name": "Simple Past", "long": "Simple Past", "pt": "Fatos e ações que já terminaram", "tip": "Regulares: + -ed (worked). Irregulares: decore (go → went). Pergunta com did + verbo base. Resposta: “Yes, I did.” / “No, I didn't.”", "cards": [["What did you do yesterday?", "O que você fez ontem?", "Yesterday I …"], ["Did you have breakfast this morning?", "Você tomou café da manhã hoje?", "Yes, I did. I had …"], ["Where did you go last weekend?", "Aonde você foi no fim de semana passado?", "Last weekend I went to …"], ["What time did you wake up today?", "A que horas você acordou hoje?", "I woke up at …"], ["Did you watch a movie last night?", "Você assistiu a um filme ontem à noite?", "Yes, I did. / No, I didn't. I …"], ["Who did you talk to yesterday?", "Com quem você falou ontem?", "I talked to …"], ["What did you eat for lunch?", "O que você comeu no almoço?", "I ate …"], ["Did you study English last week?", "Você estudou inglês semana passada?", "Yes, I did. I studied …"], ["How was your last vacation?", "Como foram as suas últimas férias?", "My last vacation was …"], ["Where did you grow up?", "Onde você cresceu?", "I grew up in …"], ["When did you start working here?", "Quando você começou a trabalhar aqui?", "I started working here in …"], ["Did you cook dinner last night?", "Você cozinhou o jantar ontem à noite?", "Yes, I did. I cooked …"], ["What was the last movie you saw?", "Qual foi o último filme que você viu?", "The last movie I saw was …"], ["Did you buy anything this week?", "Você comprou alguma coisa esta semana?", "Yes, I bought … / No, I didn't buy anything."], ["How did you get here today?", "Como você chegou aqui hoje?", "I came by …"], ["Did you sleep well last night?", "Você dormiu bem ontem à noite?", "Yes, I did. / No, I didn't. …"], ["What did you do on your last birthday?", "O que você fez no seu último aniversário?", "On my last birthday I …"], ["Did you call your family yesterday?", "Você ligou para a sua família ontem?", "Yes, I did. I called …"], ["Where did you have dinner last Friday?", "Onde você jantou na sexta passada?", "I had dinner at …"], ["Why did you choose your job?", "Por que você escolheu o seu trabalho?", "I chose it because …"], ["What did you learn this week?", "O que você aprendeu esta semana?", "This week I learned …"], ["Did it rain yesterday?", "Choveu ontem?", "Yes, it did. / No, it didn't."], ["Who did you meet last month?", "Quem você conheceu no mês passado?", "I met …"], ["Did you finish your homework?", "Você terminou a sua lição de casa?", "Yes, I finished it. / Not yet."], ["What did you wear yesterday?", "O que você vestiu ontem?", "I wore …"], ["Were you busy last week?", "Você estava ocupado semana passada?", "Yes, I was. / No, I wasn't. …"]]}, {"id": "weather", "icon": "🌤️", "name": "Weather", "long": "What's the weather like?", "pt": "Clima e previsão do tempo", "tip": "Use It's + adjetivo: “It's sunny.” Temperatura: “It's 25 degrees.” Pergunta: “What's the weather like?”", "cards": [["What's the weather like today?", "Como está o tempo hoje?", "It's … today."], ["Is it sunny outside?", "Está ensolarado lá fora?", "Yes, it is. / No, it's …"], ["Is it raining right now?", "Está chovendo agora?", "Yes, it is. / No, it isn't. …"], ["What's the weather like in your city in summer?", "Como é o clima na sua cidade no verão?", "In summer it's …"], ["Do you like hot or cold weather?", "Você gosta de tempo quente ou frio?", "I like … weather because …"], ["What's your favorite season?", "Qual é a sua estação favorita?", "My favorite season is …"], ["How's the weather this week?", "Como está o tempo esta semana?", "It's … this week."], ["What's the temperature today?", "Qual é a temperatura hoje?", "It's … degrees."], ["Is it windy today?", "Está ventando hoje?", "Yes, it is. It's very …"], ["Is it going to rain tomorrow?", "Vai chover amanhã?", "Yes, it is. / No, it isn't. It will be …"], ["What's the weather like in winter where you live?", "Como é o tempo no inverno onde você mora?", "In winter it's …"], ["Do you take an umbrella when it's cloudy?", "Você leva guarda-chuva quando está nublado?", "Yes, I do. / No, I don't. …"], ["What do you wear when it's cold?", "O que você veste quando está frio?", "When it's cold, I wear …"], ["What do you do on a rainy day?", "O que você faz em um dia de chuva?", "On a rainy day I …"], ["Is it humid in your city?", "A sua cidade é úmida?", "Yes, it is. / No, it's dry."], ["What was the weather like yesterday?", "Como estava o tempo ontem?", "Yesterday it was …"], ["Does it snow in your country?", "Neva no seu país?", "No, it doesn't. / Yes, it snows in …"], ["What's the weather forecast for the weekend?", "Qual é a previsão do tempo para o fim de semana?", "It will be … on the weekend."], ["Do you prefer sunny or rainy days?", "Você prefere dias de sol ou de chuva?", "I prefer … days."], ["Is it a good day for the beach?", "É um bom dia para ir à praia?", "Yes, it is. It's … / No, it's too …"]]}, {"id": "adj", "icon": "🎨", "name": "Adjectives", "long": "Adjectives", "pt": "Descrever pessoas, lugares e coisas", "tip": "O adjetivo vem antes do substantivo (a big house) e depois do verbo to be (The house is big). Nunca vai para o plural.", "cards": [["How would you describe your personality?", "Como você descreveria a sua personalidade?", "I'm …"], ["What is your house like?", "Como é a sua casa?", "My house is …"], ["Is your city big or small?", "Sua cidade é grande ou pequena?", "My city is …"], ["How do you feel today?", "Como você está se sentindo hoje?", "I feel …"], ["What is a beautiful place you know?", "Qual é um lugar bonito que você conhece?", "A beautiful place is …"], ["Is your phone expensive or cheap?", "Seu celular é caro ou barato?", "It's …"], ["What's your best friend like?", "Como é o seu melhor amigo?", "He is … / She is …"], ["Is your job easy or difficult?", "Seu trabalho é fácil ou difícil?", "It's …"], ["Can you describe your favorite food?", "Você pode descrever a sua comida favorita?", "It's … and …"], ["Are you a shy or an outgoing person?", "Você é uma pessoa tímida ou extrovertida?", "I'm …"], ["Is your room clean or messy?", "Seu quarto é limpo ou bagunçado?", "My room is …"], ["What is a dangerous animal?", "Qual é um animal perigoso?", "A … is dangerous."], ["Is your neighborhood quiet or noisy?", "Seu bairro é calmo ou barulhento?", "It's …"], ["What is a delicious dish in your country?", "Qual é um prato delicioso do seu país?", "A delicious dish is …"], ["Do you feel happy at work?", "Você se sente feliz no trabalho?", "Yes, I feel … / Sometimes I feel …"], ["How is your English: good, bad or so-so?", "Como está o seu inglês: bom, ruim ou mais ou menos?", "My English is …"], ["What's your dream car like?", "Como é o carro dos seus sonhos?", "It's … and …"], ["Is the food in your country spicy?", "A comida do seu país é apimentada?", "Yes, it is. / No, it's …"], ["What is an important thing in your life?", "O que é importante na sua vida?", "An important thing is …"], ["Are you afraid of anything?", "Você tem medo de alguma coisa?", "Yes, I'm afraid of … / No, I'm not."]]}, {"id": "comp", "icon": "⚖️", "name": "Comparatives", "long": "Comparatives", "pt": "Comparar pessoas, coisas e lugares", "tip": "Palavra curta: + -er than (taller than). Palavra longa: more … than. Irregulares: better, worse. Nunca junte more com -er.", "cards": [["Who is taller, you or your best friend?", "Quem é mais alto, você ou o seu melhor amigo?", "I'm taller than … / … is taller than me."], ["Is your city bigger than Rio de Janeiro?", "Sua cidade é maior que o Rio de Janeiro?", "No, it's smaller than … / Yes, it's bigger than …"], ["Which is more expensive, a car or a motorcycle?", "Qual é mais caro, um carro ou uma moto?", "A car is more expensive than …"], ["Is English easier than math for you?", "O inglês é mais fácil que matemática para você?", "Yes, it's easier than … / No, it's harder than …"], ["Which is faster, a plane or a train?", "Qual é mais rápido, um avião ou um trem?", "A plane is faster than …"], ["Are you older or younger than your brother?", "Você é mais velho ou mais novo que o seu irmão?", "I'm older than … / I'm younger than …"], ["Is summer hotter than spring?", "O verão é mais quente que a primavera?", "Yes, summer is hotter than …"], ["Which is healthier, fruit or candy?", "Qual é mais saudável, fruta ou doce?", "Fruit is healthier than …"], ["Is your phone better than your old phone?", "Seu celular é melhor que o antigo?", "Yes, it's better than …"], ["Which is worse, traffic or rain?", "Qual é pior, o trânsito ou a chuva?", "Traffic is worse than …"], ["Is working from home more comfortable than working in an office?", "Trabalhar de casa é mais confortável que trabalhar no escritório?", "Yes, it's more comfortable because …"], ["Who is funnier, you or your friend?", "Quem é mais engraçado, você ou o seu amigo?", "My friend is funnier than me."], ["Which is more interesting, a book or a movie?", "Qual é mais interessante, um livro ou um filme?", "A … is more interesting than …"], ["Is your house closer to work or to the supermarket?", "Sua casa fica mais perto do trabalho ou do supermercado?", "It's closer to …"], ["Are cities noisier than small towns?", "As cidades são mais barulhentas que as cidades pequenas?", "Yes, they are noisier than …"], ["Is a laptop heavier than a tablet?", "Um notebook é mais pesado que um tablet?", "Yes, it is heavier than …"], ["Which is cheaper, the bus or a taxi?", "Qual é mais barato, o ônibus ou o táxi?", "The bus is cheaper than …"], ["Is today colder than yesterday?", "Hoje está mais frio que ontem?", "Yes, today is colder than … / No, it's warmer."], ["Who is busier at work, you or your boss?", "Quem é mais ocupado no trabalho, você ou o seu chefe?", "My boss is busier than me."], ["Which language is more difficult, English or Spanish?", "Qual idioma é mais difícil, inglês ou espanhol?", "I think … is more difficult than …"]]}, {"id": "plur", "icon": "👥", "name": "Plurals", "long": "Plurals", "pt": "Singular, plural e quantidades", "tip": "Regra: + -s. Terminou em s, sh, ch, x, o: + -es. Consoante + y: -ies. Irregulares: child → children, man → men, woman → women, foot → feet, mouse → mice.", "cards": [["How many books do you have?", "Quantos livros você tem?", "I have … books."], ["How many children do you want to have?", "Quantos filhos você quer ter?", "I want … children."], ["How many boxes are in the room?", "Quantas caixas há na sala?", "There are … boxes."], ["How many people are in your family?", "Quantas pessoas há na sua família?", "There are … people in my family."], ["What's the plural of woman?", "Qual é o plural de woman?", "The plural of woman is …"], ["What's the plural of city?", "Qual é o plural de city?", "The plural of city is …"], ["What's the plural of foot?", "Qual é o plural de foot?", "The plural of foot is …"], ["What's the plural of mouse?", "Qual é o plural de mouse?", "The plural of mouse is …"], ["What's the plural of leaf?", "Qual é o plural de leaf?", "The plural of leaf is …"], ["How many cities do you know in Brazil?", "Quantas cidades do Brasil você conhece?", "I know … cities."], ["How many teeth do adults have?", "Quantos dentes os adultos têm?", "Adults have … teeth."], ["How many watches do you own?", "Quantos relógios você tem?", "I own … watches."], ["How many men and women work in your company?", "Quantos homens e mulheres trabalham na sua empresa?", "There are … men and … women."], ["How many babies are in your family?", "Quantos bebês há na sua família?", "There are … babies."], ["How many knives are on the table?", "Quantas facas há na mesa?", "There are … knives."], ["What's the plural of tomato?", "Qual é o plural de tomato?", "The plural of tomato is …"], ["What are your favorite hobbies?", "Quais são os seus hobbies favoritos?", "My favorite hobbies are …"], ["How many sandwiches do you eat a week?", "Quantos sanduíches você come por semana?", "I eat … sandwiches a week."]]}, {"id": "fut", "icon": "🔮", "name": "Simple Future", "long": "Simple Future (will)", "pt": "Planos, previsões e promessas", "tip": "Will + verbo base: “I will call you.” Contração: I'll. Negativa: won't. Plano já decidido: be going to. Pergunta: “Will you …?”", "cards": [["What will you do tomorrow?", "O que você vai fazer amanhã?", "Tomorrow I will …"], ["Will you travel next year?", "Você vai viajar no ano que vem?", "Yes, I will. I'll travel to … / No, I won't."], ["What are you going to do this weekend?", "O que você vai fazer neste fim de semana?", "I'm going to …"], ["Will it rain tomorrow?", "Vai chover amanhã?", "Yes, it will. / No, it won't. …"], ["Where will you be in five years?", "Onde você estará daqui a cinco anos?", "In five years I'll be …"], ["Will you help me with this report?", "Você me ajuda com este relatório?", "Sure, I'll help you. / Sorry, I won't be able to."], ["What will you eat for dinner tonight?", "O que você vai jantar hoje à noite?", "Tonight I'll eat …"], ["Will you come to the party on Saturday?", "Você vem à festa no sábado?", "Yes, I will. / No, I won't. …"], ["What time will you wake up tomorrow?", "A que horas você vai acordar amanhã?", "I'll wake up at …"], ["Will you call me later?", "Você vai me ligar mais tarde?", "Yes, I'll call you at …"], ["What will you buy next month?", "O que você vai comprar no próximo mês?", "Next month I'll buy …"], ["Will your life be different next year?", "A sua vida será diferente no ano que vem?", "Yes, it will. / I think it will be …"], ["Who will you meet this week?", "Quem você vai encontrar esta semana?", "This week I'll meet …"], ["Will you study English tomorrow?", "Você vai estudar inglês amanhã?", "Yes, I will. I'll study …"], ["What will you do after this class?", "O que você vai fazer depois desta aula?", "After this class I'll …"], ["Where will you go on your next vacation?", "Para onde você vai nas próximas férias?", "On my next vacation I'll go to …"], ["Will you work late tonight?", "Você vai trabalhar até tarde hoje?", "Yes, I will. / No, I won't."], ["What will you cook for your family?", "O que você vai cozinhar para a sua família?", "I'll cook …"], ["Will robots take our jobs?", "Os robôs vão tomar os nossos empregos?", "I think they will. / I think they won't. …"], ["What will you do if it rains?", "O que você vai fazer se chover?", "If it rains, I'll …"], ["Will you be at home this evening?", "Você estará em casa esta noite?", "Yes, I will. / No, I won't. I'll be at …"], ["How will you get to work tomorrow?", "Como você vai ao trabalho amanhã?", "I'll go to work by …"], ["What are your plans for next year?", "Quais são os seus planos para o ano que vem?", "Next year I'm going to …"], ["Will you learn another language?", "Você vai aprender outro idioma?", "Yes, I will. I'll learn …"], ["When will you finish this project?", "Quando você vai terminar este projeto?", "I'll finish it by …"], ["Will you be free on Friday?", "Você estará livre na sexta?", "Yes, I will be free. / No, I'll be busy."]]}];
+const CKEY = 'conv_en_' + DATA.name;
+let cmem = null;
+function cload(){ try{ const r = localStorage.getItem(CKEY); if(r) return JSON.parse(r); }catch(e){} return cmem || {}; }
+function csave(){ cmem = CV; try{ localStorage.setItem(CKEY, JSON.stringify(CV)); }catch(e){} }
+let CV = cload(); if(!CV.done) CV.done = {};
+CONV.forEach(t => { t.cards = t.cards.map((c,i) => ({id:t.id+':'+i, tid:t.id, q:c[0], pt:c[1], st:c[2]})); });
+const ALLC = CONV.flatMap(t => t.cards);
+let cvTopic = CV.topic || 'all', cvIdx = 0, cvOrder = [], cvBuilt = false, cvShuf = false, cvPend = false;
+let cvTr = false, cvSt = false, cvRes = null, cvListening = false, rec = null;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const cvPool = () => cvTopic === 'all' ? ALLC : (CONV.find(t => t.id === cvTopic) || CONV[0]).cards;
+const cvDone = list => list.filter(c => CV.done[c.id]).length;
 
+function cvBuild(){
+  let p = cvPool().slice();
+  if(cvPend) p = p.filter(c => !CV.done[c.id]);
+  if(cvShuf) p = shuffle(p);
+  cvOrder = p; cvIdx = 0; cvTr = cvSt = false; cvRes = null; cvBuilt = true;
+}
+function cvStop(){ try{ speechSynthesis.cancel(); }catch(e){} try{ if(rec && cvListening) rec.abort(); }catch(e){} cvListening = false; }
+function speakCv(t, rate){
+  if(!('speechSynthesis' in window)){ toast('Este navegador não tem voz para ouvir a pergunta.'); return; }
+  try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/…/g,'').replace(/ \/ /g,'. ')); u.lang = 'en-US'; u.rate = rate || .9; speechSynthesis.speak(u); }catch(e){}
+}
+
+/* ---- pronunciation check ---- */
+function cvExpand(w){
+  w = w.toLowerCase().replace(/[’‘]/g,"'");
+  const m = {"won't":"will not","can't":"can not","cannot":"can not"};
+  if(m[w]) return m[w].split(' ');
+  return w.replace(/n't$/,' not').replace(/'m$/,' am').replace(/'re$/,' are').replace(/'ll$/,' will').replace(/'ve$/,' have').replace(/'d$/,' would').replace(/'s$/,' is').replace(/[^a-z0-9 ]/g,'').split(' ').filter(Boolean);
+}
+function cvScore(target, heard){
+  const toks = target.split(/\s+/).map(w => w.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g,'')).filter(Boolean);
+  const T = [], own = [];
+  toks.forEach((w,i) => cvExpand(w).forEach(x => { T.push(x); own.push(i); }));
+  const H = heard.split(/\s+/).flatMap(cvExpand);
+  const n = T.length, m = H.length, L = Array.from({length:n+1}, () => new Array(m+1).fill(0));
+  for(let i=1;i<=n;i++) for(let j=1;j<=m;j++) L[i][j] = T[i-1] === H[j-1] ? L[i-1][j-1]+1 : Math.max(L[i-1][j], L[i][j-1]);
+  const hit = new Array(n).fill(false); let i = n, j = m;
+  while(i>0 && j>0){ if(T[i-1] === H[j-1]){ hit[i-1] = true; i--; j--; } else if(L[i-1][j] >= L[i][j-1]) i--; else j--; }
+  const ok = toks.map((_,k) => own.every((o,idx) => o !== k || hit[idx]));
+  return {words:toks, ok, score: n ? Math.round(L[n][m] / n * 100) : 0, heard};
+}
+function cvRecord(c){
+  if(cvListening){ try{ rec.stop(); }catch(e){} return; }
+  if(!SR){ cvRes = {err:'Este navegador não tem reconhecimento de voz. Use o Chrome ou o Edge, no computador ou no Android.'}; renderCV(); return; }
+  try{ speechSynthesis.cancel(); }catch(e){}
+  rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 3; rec.continuous = false;
+  let got = false;
+  rec.onresult = ev => {
+    got = true;
+    const alts = Array.from(ev.results[0]).map(a => a.transcript);
+    let best = null;
+    alts.forEach(a => { const r = cvScore(c.q, a); if(!best || r.score > best.score) best = r; });
+    cvRes = best;
+  };
+  rec.onerror = ev => {
+    got = true;
+    const e = ev.error;
+    cvRes = {err: e === 'not-allowed' || e === 'service-not-allowed' ? 'O microfone está bloqueado. Permita o microfone no navegador. Dentro de páginas de pré-visualização ele pode não funcionar: abra o arquivo no Chrome ou o seu site publicado.'
+      : e === 'no-speech' ? 'Não ouvi nenhuma voz. Aproxime-se do microfone e tente de novo.'
+      : e === 'audio-capture' ? 'Não encontrei um microfone neste aparelho.'
+      : e === 'network' ? 'O reconhecimento de voz precisa de internet. Verifique a conexão.'
+      : e === 'aborted' ? null : 'Não consegui ouvir agora. Tente de novo.'};
+  };
+  rec.onend = () => { cvListening = false; if(!got) cvRes = {err:'Não ouvi nenhuma voz. Tente de novo.'}; renderCV(); };
+  try{ rec.start(); cvListening = true; cvRes = null; }
+  catch(e){ cvListening = false; cvRes = {err:'Não consegui ligar o microfone. Tente de novo.'}; }
+  renderCV();
+}
+
+/* ---- rendering ---- */
+function cvMsg(sc){
+  return sc >= 90 ? '🌟 Excelente! Sua pronúncia está bem clara.' : sc >= 70 ? '👏 Muito bom! Repita as palavras em vermelho.' : sc >= 40 ? '🙂 Quase lá. Ouça a pergunta de novo e tente outra vez.' : '😅 Não consegui entender bem. Ouça a pergunta e fale mais devagar.';
+}
+function renderCV(){
+  if(!cvBuilt) cvBuild();
+  const box = $('cvTopics'); box.innerHTML = '';
+  const mk = (id, icon, label, list) => {
+    const b = document.createElement('button'); b.className = 'wk';
+    b.setAttribute('aria-current', id === cvTopic ? 'true' : 'false');
+    const d = cvDone(list);
+    b.innerHTML = '<span>'+icon+' '+esc(label)+'</span><span class="bd'+(d===list.length?' full':'')+'">'+d+'/'+list.length+'</span>';
+    b.onclick = () => { cvStop(); cvTopic = id; CV.topic = id; csave(); cvBuild(); renderCV(); window.scrollTo({top:0,behavior:'smooth'}); };
+    box.appendChild(b);
+  };
+  mk('all','🌐','All topics',ALLC);
+  CONV.forEach(t => mk(t.id, t.icon, t.name, t.cards));
+
+  const T = cvTopic === 'all' ? {icon:'🌐', long:'All topics', pt:'Todos os tópicos misturados', tip:'Pratique tudo misturado ou escolha um tópico na lista.'} : CONV.find(t => t.id === cvTopic);
+  const pool = cvPool(), d = cvDone(pool);
+  let h = '<section class="hero"><h1>'+T.icon+' '+esc(T.long)+'</h1><p>'+esc(T.pt)+'. Ouça a pergunta, responda em voz alta e grave para conferir a pronúncia.</p>' +
+    '<div class="prog"><span>'+d+' / '+pool.length+' praticadas</span><div class="bar"><i style="width:'+(pool.length ? d/pool.length*100 : 0)+'%"></i></div></div></section>';
+  h += '<div class="tools"><button class="tool" id="cvShuf" aria-pressed="'+cvShuf+'">🔀 Embaralhar</button>' +
+       '<button class="tool" id="cvPend" aria-pressed="'+cvPend+'">⏳ Só as que faltam</button></div>';
+  if(!cvOrder.length){
+    h += '<div class="panel locked"><div class="big">🎉</div><h2>Tudo praticado!</h2><p style="color:var(--mut)">Você praticou todos os cartões deste tópico. Desligue “Só as que faltam” para revisar.</p></div>';
+    $('cvMain').innerHTML = h;
+    $('cvShuf').onclick = () => { cvShuf = !cvShuf; cvBuild(); renderCV(); };
+    $('cvPend').onclick = () => { cvPend = !cvPend; cvBuild(); renderCV(); };
+    return;
+  }
+  const c = cvOrder[cvIdx], ct = CONV.find(t => t.id === c.tid), done = !!CV.done[c.id];
+  h += '<article class="cvcard"><div class="qhead"><div><span class="qnum">'+(cvIdx+1)+' / '+cvOrder.length+'</span><span class="tag">'+esc(ct.name)+'</span>'+(done?'<span class="stars" title="Praticada">✅</span>':'')+'</div></div>' +
+    '<p class="cvq">'+esc(c.q)+'</p>' +
+    '<div class="cvact">' +
+      '<button class="tool" id="cvListen">🔊 Ouvir a pergunta</button>' +
+      '<button class="tool" id="cvSlow">🐢 Ouvir devagar</button>' +
+      '<button class="tool" id="cvTrB" aria-pressed="'+cvTr+'"><span class="br">BR</span> '+(cvTr?'Esconder':'Ver')+' tradução</button>' +
+      '<button class="tool" id="cvStB" aria-pressed="'+cvSt+'">💡 Como iniciar a resposta</button>' +
+      '<button class="tool mic'+(cvListening?' on':'')+'" id="cvMic">'+(cvListening?'⏹️ Ouvindo… toque para parar':'🎤 Gravar minha pergunta')+'</button>' +
+    '</div>';
+  if(cvTr) h += '<div class="cvbox"><span class="k">Tradução</span>'+esc(c.pt)+'</div>';
+  if(cvSt) h += '<div class="cvbox"><span class="k">Como iniciar a resposta <button class="mini" id="cvListenSt" title="Ouvir">🔊</button></span><span class="cvstart">'+esc(c.st)+'</span></div><div class="cvbox tip"><span class="k">💡 Dica do tópico</span>'+esc(ct.tip)+'</div>';
+  if(cvListening) h += '<div class="cvbox res">🎙️ Ouvindo… leia a pergunta em voz alta: <b>'+esc(c.q)+'</b></div>';
+  else if(cvRes && cvRes.err) h += '<div class="cvbox err">'+esc(cvRes.err)+'</div>';
+  else if(cvRes){
+    h += '<div class="cvbox res"><span class="k">Resultado da pronúncia</span>' + cvRes.words.map((w,i) => '<span class="wd '+(cvRes.ok[i]?'ok':'no')+'">'+esc(w)+'</span>').join(' ') +
+      '<div class="cvscore"><span>'+cvRes.score+'%</span><div class="bar"><i style="width:'+cvRes.score+'%"></i></div></div>' +
+      '<p style="margin:8px 0 0"><b>'+cvMsg(cvRes.score)+'</b></p><p class="cvsmall">Eu ouvi: “'+esc(cvRes.heard)+'”. O reconhecimento de voz do navegador é uma estimativa.</p></div>';
+  }
+  h += '<div class="cvnav"><button class="tool" id="cvPrev">← Anterior</button>' +
+    '<button class="tool'+(done?' done':'')+'" id="cvMark" aria-pressed="'+done+'">'+(done?'✅ Praticada':'☐ Marcar como praticada')+'</button>' +
+    '<button class="tool" id="cvNext">Próxima →</button></div></article>';
+  $('cvMain').innerHTML = h;
+
+  $('cvShuf').onclick = () => { cvStop(); cvShuf = !cvShuf; cvBuild(); renderCV(); };
+  $('cvPend').onclick = () => { cvStop(); cvPend = !cvPend; cvBuild(); renderCV(); };
+  $('cvListen').onclick = () => speakCv(c.q, .9);
+  $('cvSlow').onclick = () => speakCv(c.q, .55);
+  $('cvTrB').onclick = () => { cvTr = !cvTr; renderCV(); };
+  $('cvStB').onclick = () => { cvSt = !cvSt; renderCV(); };
+  if(cvSt) $('cvListenSt').onclick = () => speakCv(c.st, .9);
+  $('cvMic').onclick = () => cvRecord(c);
+  $('cvMark').onclick = () => { if(CV.done[c.id]) delete CV.done[c.id]; else { CV.done[c.id] = 1; toast('✅ Cartão praticado!'); } csave(); renderCV(); };
+  $('cvPrev').onclick = () => cvGo(-1);
+  $('cvNext').onclick = () => cvGo(1);
+}
+function cvGo(step){
+  cvStop(); cvIdx = (cvIdx + step + cvOrder.length) % cvOrder.length;
+  cvTr = cvSt = false; cvRes = null; renderCV();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('keydown', e => {
+  if($('cvView').hidden || !cvOrder.length || e.target.closest('input,textarea')) return;
+  if(e.key === 'ArrowRight') cvGo(1); else if(e.key === 'ArrowLeft') cvGo(-1);
+});
+
+/* ---------- Abas ---------- */
 function showTab(name){
-  stopMic();
-  const sec = (name === 'homework' || name === 'review') ? name : 'flashcards';
-  const inHw = sec !== 'flashcards';
-  $('flashView').hidden = inHw; $('hwView').hidden = !inHw;
+  const sec = ['homework','review','conversation'].includes(name) ? name : 'flashcards';
+  const inHw = sec === 'homework' || sec === 'review';
+  $('flashView').hidden = sec !== 'flashcards'; $('hwView').hidden = !inHw; $('cvView').hidden = sec !== 'conversation';
   $('tabFlash').setAttribute('aria-selected', sec === 'flashcards');
   $('tabHw').setAttribute('aria-selected', sec === 'homework');
   $('tabRev').setAttribute('aria-selected', sec === 'review');
+  $('tabCv').setAttribute('aria-selected', sec === 'conversation');
   try{ speechSynthesis.cancel(); }catch(e){}
+  cvStop();
   if(inHw){
     curSec = sec;
     $('sideHead').textContent = sec === 'review' ? '🔁 Review' : '📒 Homework';
     curWeek = sec === 'review' ? (H.curR || 'a1') : (H.cur || 'dec28');
     showAllTr = false; showList = false; confirmRedo = false; openTr.clear();
     renderHW();
-  } else refresh();
+  } else if(sec === 'conversation') renderCV();
+  else refresh();
   if(location.hash !== '#'+sec) history.replaceState(null,'','#'+sec);
 }
 $('tabFlash').onclick = () => showTab('flashcards');
 $('tabHw').onclick = () => showTab('homework');
 $('tabRev').onclick = () => showTab('review');
+$('tabCv').onclick = () => showTab('conversation');
 window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 showTab(location.hash.slice(1));
 </script>
